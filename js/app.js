@@ -415,7 +415,7 @@ async function buildCardBlob() {
 }
 
 /** Endereço público da app (preencher quando existir uma página ou a loja). Vazio = não é incluído. */
-const APP_URL = '';
+const APP_URL = 'https://ditongo21.github.io/camelometro-web/';
 
 function shareText() {
   const camels = state.result.camels.toLocaleString('pt-PT');
