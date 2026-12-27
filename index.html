@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Avaliação humorística do corpo em camelos. Apenas entretenimento." />
+  <meta name="theme-color" content="#1b1038" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <title>Camelómetro</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir para o conteúdo</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🐪</span>
+      <span class="brand-name">Camelómetro</span>
+    </div>
+    <button id="theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+      <span aria-hidden="true" id="theme-icon">🌙</span>
+    </button>
+  </header>
+
+  <main id="main" class="container">
+    <!-- VISTA: INÍCIO -->
+    <section id="view-home" class="view" aria-labelledby="home-title">
+      <div class="hero">
+        <h1 id="home-title">Quantos camelos vales?</h1>
+        <p class="lead">
+          Carrega uma fotografia de corpo inteiro ou usa a câmara. A app analisa a postura, o enquadramento e a pose
+          e atribui-te uma pontuação fictícia em camelos, com explicação para cada critério.
+        </p>
+        <div class="actions">
+          <label class="btn btn-primary" for="file-input">
+            <span aria-hidden="true">🖼️</span> Carregar fotografia
+          </label>
+          <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+          <button id="btn-camera" class="btn btn-secondary" type="button">
+            <span aria-hidden="true">📷</span> Usar câmara
+          </button>
+        </div>
+        <ul class="tips" aria-label="Dicas para a foto">
+          <li>Corpo inteiro: da cabeça aos pés</li>
+          <li>Boa luz e fundo simples</li>
+          <li>Uma pessoa de cada vez</li>
+        </ul>
+        <p class="privacy-note">
+          🔒 A análise corre no teu dispositivo. A fotografia não é enviada nem guardada.
+        </p>
+      </div>
+      <details class="how">
+        <summary>Como funciona a pontuação?</summary>
+        <ul>
+          <li><strong>Enquadramento (20%)</strong>: corpo inteiro visível e centrado.</li>
+          <li><strong>Postura (25%)</strong>: ombros nivelados, tronco vertical e cabeça alinhada.</li>
+          <li><strong>Simetria (10%)</strong>: ângulos dos cotovelos e joelhos equilibrados.</li>
+          <li><strong>Energia da pose (15%)</strong>: braços abertos ou levantados.</li>
+          <li><strong>Iluminação (10%)</strong>: luminosidade equilibrada.</li>
+          <li><strong>Nitidez (20%)</strong>: foco da fotografia.</li>
+        </ul>
+        <p>Pontos de 0 a 100 convertidos em camelos (1 ponto = 10 camelos). Não se avaliam peso, altura, idade, género, origem ou saúde.</p>
+      </details>
+    </section>
+
+    <!-- VISTA: CÂMARA -->
+    <section id="view-camera" class="view" hidden aria-labelledby="camera-title">
+      <h2 id="camera-title">Câmara</h2>
+      <div class="stage stage-camera">
+        <video id="camera-video" playsinline muted autoplay></video>
+        <div class="camera-guide" aria-hidden="true"><span>Corpo inteiro aqui</span></div>
+      </div>
+      <div class="stage-countdown" id="countdown" hidden aria-live="assertive">
+        <span id="countdown-number">5</span>
+      </div>
+      <fieldset class="timer-choice">
+        <legend>Temporizador</legend>
+        <label><input type="radio" name="timer" value="0" checked /> Sem</label>
+        <label><input type="radio" name="timer" value="5" /> 5 s</label>
+        <label><input type="radio" name="timer" value="10" /> 10 s</label>
+      </fieldset>
+      <p id="camera-status" class="status" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button id="btn-capture" class="btn btn-primary" type="button">📸 Tirar fotografia</button>
+        <button id="btn-cancel-countdown" class="btn btn-secondary" type="button" hidden>✋ Cancelar contagem</button>
+        <button id="btn-switch" class="btn btn-secondary" type="button">🔄 Trocar câmara</button>
+        <button id="btn-camera-cancel" class="btn btn-ghost" type="button">Cancelar</button>
+      </div>
+    </section>
+
+    <!-- VISTA: ANÁLISE -->
+    <section id="view-analyzing" class="view" hidden aria-live="polite" aria-labelledby="analyzing-title">
+      <div class="stage">
+        <canvas id="analyzing-canvas" aria-label="Fotografia em análise"></canvas>
+        <div class="scanner" aria-hidden="true"></div>
+      </div>
+      <h2 id="analyzing-title">A analisar...</h2>
+      <p id="analyzing-status" class="status">A preparar o motor de análise</p>
+    </section>
+
+    <!-- VISTA: ERRO -->
+    <section id="view-error" class="view" hidden aria-labelledby="error-title">
+      <div class="panel panel-error">
+        <div class="panel-icon" aria-hidden="true">😅</div>
+        <h2 id="error-title">Não foi possível avaliar</h2>
+        <p id="error-message" role="alert"></p>
+        <div class="actions">
+          <button id="btn-retry" class="btn btn-primary" type="button">Tentar outra vez</button>
+          <button id="btn-error-home" class="btn btn-ghost" type="button">Voltar ao início</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA: RESULTADO -->
+    <section id="view-result" class="view" hidden aria-labelledby="result-title">
+      <div class="result-grid">
+        <div class="result-photo">
+          <div class="stage">
+            <canvas id="result-canvas" aria-label="Fotografia analisada com a pose detetada"></canvas>
+          </div>
+        </div>
+
+        <div class="result-main">
+          <p class="eyebrow">O teu valor (fictício)</p>
+          <div class="camel-score" aria-live="polite">
+            <span id="camel-count">0</span>
+            <span class="camel-unit">camelos</span>
+          </div>
+          <p id="tier-title" class="tier-title"></p>
+          <p id="closing-line" class="closing-line"></p>
+          <p class="points-line"><span id="points">0</span>/100 pontos</p>
+
+          <ul id="criteria" class="criteria" aria-label="Explicação da pontuação"></ul>
+
+          <p class="disclaimer" id="disclaimer"></p>
+
+          <div class="actions">
+            <button id="btn-share" class="btn btn-primary" type="button">📤 Partilhar resultado</button>
+            <button id="btn-download" class="btn btn-secondary" type="button">💾 Guardar cartão</button>
+            <button id="btn-repeat" class="btn btn-ghost" type="button">🔁 Repetir avaliação</button>
+          </div>
+          <p id="result-status" class="status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Entretenimento apenas. Os camelos são fictícios.</footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
